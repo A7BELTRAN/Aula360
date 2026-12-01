@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title id="pageTitle">Seminuevos Beltrán - Control y Gestión</title>
+    <title id="pageTitle">Nombre del Dealer - Control y Gestión</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -21,14 +21,52 @@
             }
         }
         @media print {
-            body * { visibility: hidden; }
-            #seccionContrato, #seccionContrato * { visibility: visible; }
-            #seccionContrato {
-                position: absolute; left: 0; top: 0; width: 100%;
-                background: white !important; color: black !important; padding: 10px !important;
-                font-size: 11px !important; line-height: 1.35 !important;
+            html, body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                width: 100% !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
             }
-            .no-print { display: none !important; }
+            body * {
+                visibility: hidden;
+            }
+            #modalContrato {
+                position: static !important;
+                display: block !important;
+                background: #ffffff !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                overflow: visible !important;
+            }
+            #modalContrato > div {
+                max-width: 100% !important;
+                width: 100% !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            #seccionContrato, #seccionContrato * {
+                visibility: visible;
+            }
+            #seccionContrato {
+                position: static !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 8px !important;
+                font-size: 11px !important;
+                line-height: 1.35 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
         }
     </style>
 </head>
@@ -42,7 +80,7 @@
                 <div class="bg-amber-500 text-slate-950 p-2.5 rounded-xl text-lg flex-shrink-0"><i class="fa-solid fa-car-side"></i></div>
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <h1 id="nombreNegocioTxt" class="text-lg sm:text-2xl font-black tracking-tight truncate">Seminuevos Beltrán</h1>
+                        <h1 id="nombreNegocioTxt" class="text-lg sm:text-2xl font-black tracking-tight truncate">Nombre del Dealer</h1>
                         <button onclick="cambiarNombreNegocio()" class="text-slate-400 hover:text-amber-400 text-xs bg-slate-950 hover:bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-800 transition flex-shrink-0" title="Cambiar nombre del negocio">
                             <i class="fa-solid fa-pen"></i>
                         </button>
@@ -115,12 +153,19 @@
                     <input type="text" id="nombreAuto" required placeholder="Ej. Nissan Versa 2019" class="w-full bg-slate-950 border border-slate-800 p-3 sm:p-2.5 rounded-xl text-slate-200 focus:border-amber-500 outline-none">
                 </div>
                 <div>
-                    <label id="fLblVin" class="font-bold text-slate-300 block mb-1">VIN / Número de Serie (17 car)*</label>
-                    <input type="text" id="vinAuto" required placeholder="Ej. 3FA6P8CF5..." class="w-full bg-slate-950 border border-slate-800 p-3 sm:p-2.5 rounded-xl text-slate-200 uppercase focus:border-amber-500 outline-none">
+                    <div class="flex justify-between items-center mb-1">
+                        <label id="fLblVin" class="font-bold text-slate-300">VIN / Serie (17 car)*</label>
+                        <span id="vinCounter" class="text-[10px] text-slate-500">0/17</span>
+                    </div>
+                    <input type="text" id="vinAuto" required maxlength="17" oninput="validarVinInput(this, 'vinCounter')" placeholder="Ej. 3FA6P8CF5..." class="w-full bg-slate-950 border border-slate-800 p-3 sm:p-2.5 rounded-xl text-slate-200 uppercase focus:border-amber-500 outline-none font-mono">
                 </div>
                 <div>
                     <label id="fLblCompra" class="font-bold text-slate-300 block mb-1">Precio de Compra ($)*</label>
                     <input type="number" id="precioCompra" required placeholder="140000" class="w-full bg-slate-950 border border-slate-800 p-3 sm:p-2.5 rounded-xl text-slate-200 focus:border-amber-500 outline-none">
+                </div>
+                <div>
+                    <label id="fLblPrecioEsp" class="font-bold text-slate-300 block mb-1">Precio Venta Esperado ($)</label>
+                    <input type="number" id="precioEsperado" placeholder="175000" class="w-full bg-slate-950 border border-slate-800 p-3 sm:p-2.5 rounded-xl text-slate-200 focus:border-amber-500 outline-none">
                 </div>
                 <div>
                     <label id="fLblFechaC" class="font-bold text-slate-300 block mb-1">Fecha de Compra*</label>
@@ -218,8 +263,11 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label id="eLblVin" class="text-slate-400 block mb-1">VIN / Serie*</label>
-                        <input type="text" id="editVin" required class="w-full bg-slate-950 border border-slate-800 p-3 sm:p-2.5 rounded-xl text-white uppercase outline-none focus:border-amber-500">
+                        <div class="flex justify-between items-center mb-1">
+                            <label id="eLblVin" class="text-slate-400">VIN / Serie (17 car)*</label>
+                            <span id="editVinCounter" class="text-[10px] text-slate-500">0/17</span>
+                        </div>
+                        <input type="text" id="editVin" required maxlength="17" oninput="validarVinInput(this, 'editVinCounter')" class="w-full bg-slate-950 border border-slate-800 p-3 sm:p-2.5 rounded-xl text-white uppercase outline-none focus:border-amber-500 font-mono">
                     </div>
                     <div>
                         <label id="eLblPrecio" class="text-slate-400 block mb-1">Precio de Compra ($)*</label>
@@ -228,15 +276,19 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
+                        <label id="eLblPrecioEsp" class="text-slate-400 block mb-1">Precio Venta Esperado ($)</label>
+                        <input type="number" id="editPrecioEsperado" class="w-full bg-slate-950 border border-slate-800 p-3 sm:p-2.5 rounded-xl text-white outline-none focus:border-amber-500">
+                    </div>
+                    <div>
                         <label id="eLblFecha" class="text-slate-400 block mb-1">Fecha de Compra*</label>
                         <input type="date" id="editFechaCompra" required class="w-full bg-slate-950 border border-slate-800 p-3 sm:p-2.5 rounded-xl text-white outline-none focus:border-amber-500">
                     </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label id="eLblVend" class="text-slate-400 block mb-1">Vendedor / Proveedor</label>
                         <input type="text" id="editVendedor" class="w-full bg-slate-950 border border-slate-800 p-3 sm:p-2.5 rounded-xl text-white outline-none focus:border-amber-500">
                     </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                         <label id="eLblVendIne" class="text-slate-400 block mb-1">INE / ID Vendedor</label>
                         <input type="text" id="editVendedorIne" class="w-full bg-slate-950 border border-slate-800 p-3 sm:p-2.5 rounded-xl text-white outline-none focus:border-amber-500">
@@ -245,10 +297,10 @@
                         <label id="eLblVendTel" class="text-slate-400 block mb-1">Teléfono Vendedor</label>
                         <input type="text" id="editVendedorTel" class="w-full bg-slate-950 border border-slate-800 p-3 sm:p-2.5 rounded-xl text-white outline-none focus:border-amber-500">
                     </div>
-                    <div>
-                        <label id="eLblKm" class="text-slate-400 block mb-1">Kilometraje</label>
-                        <input type="text" id="editKm" class="w-full bg-slate-950 border border-slate-800 p-3 sm:p-2.5 rounded-xl text-white outline-none focus:border-amber-500">
-                    </div>
+                </div>
+                <div>
+                    <label id="eLblKm" class="text-slate-400 block mb-1">Kilometraje</label>
+                    <input type="text" id="editKm" class="w-full bg-slate-950 border border-slate-800 p-3 sm:p-2.5 rounded-xl text-white outline-none focus:border-amber-500">
                 </div>
                 <div class="flex gap-2 pt-2">
                     <button type="submit" id="eBtnSave" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl">Guardar Cambios</button>
@@ -312,19 +364,19 @@
                         </div>
                         <div>
                             <label id="vLblTarjeta" class="text-slate-400 block mb-1">No. Folio Tarjeta Circulación</label>
-                            <input type="text" id="vTarjeta" placeholder="Ej. N/A o Folio" class="w-full bg-slate-900 border border-slate-700 p-3 sm:p-2.5 rounded-xl text-white outline-none focus:border-amber-500">
+                            <input type="text" id="vTarjeta" placeholder="Ej. N/A o Folio" class="w-full bg-slate-900 border border-slate-700 p-3 sm:p-2.5 rounded-xl text-white uppercase outline-none focus:border-amber-500">
                         </div>
                         <div>
                             <label id="vLblColor" class="text-slate-400 block mb-1">Color Exterior e Interior</label>
-                            <input type="text" id="vColor" placeholder="Ej. Plata" class="w-full bg-slate-900 border border-slate-700 p-3 sm:p-2.5 rounded-xl text-white outline-none focus:border-amber-500">
+                            <input type="text" id="vColor" placeholder="Ej. Plata" class="w-full bg-slate-900 border border-slate-700 p-3 sm:p-2.5 rounded-xl text-white uppercase outline-none focus:border-amber-500">
                         </div>
                         <div>
                             <label id="vLblKm" class="text-slate-400 block mb-1">Kilometraje Actual</label>
-                            <input type="text" id="vKm" placeholder="Ej. 94000" class="w-full bg-slate-900 border border-slate-700 p-3 sm:p-2.5 rounded-xl text-white outline-none focus:border-amber-500">
+                            <input type="text" id="vKm" placeholder="Ej. 94000" class="w-full bg-slate-900 border border-slate-700 p-3 sm:p-2.5 rounded-xl text-white uppercase outline-none focus:border-amber-500">
                         </div>
                         <div>
                             <label id="vLblPago" class="text-slate-400 block mb-1">Forma de Pago / Referencia</label>
-                            <input type="text" id="vFormaPago" placeholder="Ej. Efectivo / Transferencia" class="w-full bg-slate-900 border border-slate-700 p-3 sm:p-2.5 rounded-xl text-white outline-none focus:border-amber-500">
+                            <input type="text" id="vFormaPago" placeholder="Ej. Efectivo / Transferencia" class="w-full bg-slate-900 border border-slate-700 p-3 sm:p-2.5 rounded-xl text-white uppercase outline-none focus:border-amber-500">
                         </div>
                     </div>
                 </div>
@@ -353,7 +405,7 @@
         <div class="bg-white text-slate-900 w-full max-w-4xl p-5 sm:p-8 rounded-2xl shadow-2xl relative my-6">
             <div class="no-print flex justify-between items-center mb-6 pb-4 border-b border-slate-200 gap-2 flex-wrap">
                 <div>
-                    <h3 id="cTituloPrincipal" class="font-bold text-slate-800 text-sm sm:text-base">Contrato Oficial - Seminuevos Beltrán</h3>
+                    <h3 id="cTituloPrincipal" class="font-bold text-slate-800 text-sm sm:text-base">Contrato Oficial - Nombre del Dealer</h3>
                     <p id="subtituloModalContrato" class="text-xs text-slate-500"></p>
                 </div>
                 <div class="flex flex-wrap gap-2 w-full sm:w-auto">
@@ -370,7 +422,7 @@
             <!-- DOCUMENTO LEGAL -->
             <div id="seccionContrato" class="space-y-3.5 text-xs sm:text-sm leading-relaxed font-serif">
                 <div class="text-center border-b-2 border-slate-900 pb-2.5">
-                    <h2 id="cNegocioTitulo" class="text-base sm:text-lg font-bold uppercase tracking-wider">Seminuevos Beltrán</h2>
+                    <h2 id="cNegocioTitulo" class="text-base sm:text-lg font-bold uppercase tracking-wider">Nombre del Dealer</h2>
                     <p id="cSubHeader" class="text-xs font-sans font-bold text-slate-700 uppercase mt-0.5">Contrato de Compra-Venta y Carta Responsiva Vehicular</p>
                     <p class="text-[11px] font-sans text-slate-700 mt-1">
                         <span id="cLabelUbicacion">Culiacán, Sinaloa, México</span> — <span id="cLabelFechaTxt">Fecha de operación</span>: 
@@ -447,21 +499,27 @@
 
         let autos = JSON.parse(localStorage.getItem('autos_db')) || [];
         let gastosFijos = JSON.parse(localStorage.getItem('gastos_fijos_db')) || [];
-        let nombreNegocio = localStorage.getItem('nombre_negocio_db') || 'Seminuevos Beltrán';
-        let estadoFiltroActual = 'Todos';
+        let nombrePersonalizado = localStorage.getItem('nombre_negocio_db');
         let idiomaActual = 'es';
+        let nombreNegocio = nombrePersonalizado || 'Nombre del Dealer';
+        let estadoFiltroActual = 'Todos';
         let autoEnContratoActual = null;
 
-        document.getElementById('nombreNegocioTxt').textContent = nombreNegocio;
-        document.getElementById('pageTitle').textContent = `${nombreNegocio} - Control y Gestión`;
+        function actualizarEncabezadoNegocio() {
+            nombreNegocio = nombrePersonalizado || (idiomaActual === 'en' ? 'Dealer Name' : 'Nombre del Dealer');
+            document.getElementById('nombreNegocioTxt').textContent = nombreNegocio;
+            document.getElementById('pageTitle').textContent = `${nombreNegocio} - ${idiomaActual === 'en' ? 'Management & Control' : 'Control y Gestión'}`;
+        }
+
+        actualizarEncabezadoNegocio();
 
         function cambiarNombreNegocio() {
-            const nuevoNombre = prompt(idiomaActual === 'en' ? "Enter new business name:" : "Ingresa el nuevo nombre para tu negocio/lote:", nombreNegocio);
+            const valorActual = nombrePersonalizado || '';
+            const nuevoNombre = prompt(idiomaActual === 'en' ? "Enter your dealer/business name:" : "Ingresa el nombre de tu dealer o negocio:", valorActual);
             if (!nuevoNombre || !nuevoNombre.trim()) return;
-            nombreNegocio = nuevoNombre.trim();
-            localStorage.setItem('nombre_negocio_db', nombreNegocio);
-            document.getElementById('nombreNegocioTxt').textContent = nombreNegocio;
-            document.getElementById('pageTitle').textContent = `${nombreNegocio} - Control y Gestión`;
+            nombrePersonalizado = nuevoNombre.trim();
+            localStorage.setItem('nombre_negocio_db', nombrePersonalizado);
+            actualizarEncabezadoNegocio();
         }
 
         function toggleFormularioRegistro() {
@@ -476,11 +534,28 @@
             }
         }
 
+        function validarVinInput(input, counterId) {
+            const valor = input.value.trim();
+            const counter = document.getElementById(counterId);
+            const len = valor.length;
+            
+            counter.textContent = `${len}/17`;
+            
+            if (len === 17) {
+                input.style.borderColor = '#10b981';
+                counter.className = 'text-[10px] text-emerald-400 font-bold';
+            } else {
+                input.style.borderColor = '#f43f5e';
+                counter.className = 'text-[10px] text-rose-400';
+            }
+        }
+
         function cambiarIdioma(lang) {
             idiomaActual = lang;
             document.getElementById('langEs').className = lang === 'es' ? "px-2.5 py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950 transition" : "px-2.5 py-1.5 rounded-lg font-bold text-slate-400 hover:text-white transition";
             document.getElementById('langEn').className = lang === 'en' ? "px-2.5 py-1.5 rounded-lg font-bold bg-amber-500 text-slate-950 transition" : "px-2.5 py-1.5 rounded-lg font-bold text-slate-400 hover:text-white transition";
             
+            actualizarEncabezadoNegocio();
             aplicarTraduccionesInterfaz();
             render();
         }
@@ -508,12 +583,13 @@
                 document.getElementById('fLblAuto').textContent = "Vehicle (Make, Model, Year)*";
                 document.getElementById('fLblVin').textContent = "VIN / Serial Number (17 chars)*";
                 document.getElementById('fLblCompra').textContent = "Purchase Price ($)*";
+                document.getElementById('fLblPrecioEsp').textContent = "Expected Sale Price ($)";
                 document.getElementById('fLblFechaC').textContent = "Purchase Date*";
                 document.getElementById('fLblVend').textContent = "Seller / Supplier (Name)*";
                 document.getElementById('fLblVendDir').textContent = "Seller Address";
                 document.getElementById('fLblVendIne').textContent = "Seller ID / Passport";
                 document.getElementById('fLblVendTel').textContent = "Seller Phone";
-                document.getElementById('fLblKmReg').textContent = "Current Mileage";
+                document.getElementById('fLblKmReg').textContent = "Current Mileage (Miles)";
                 document.getElementById('fLblFoto').innerHTML = `<i class="fa-solid fa-camera text-amber-400"></i> Photo / Image URL`;
                 document.getElementById('fLblLocalFoto').textContent = "Or Upload Gallery Photo";
                 document.getElementById('fBtnSubmit').textContent = "+ Register Vehicle";
@@ -528,13 +604,14 @@
 
                 document.getElementById('editModalTitle').innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Edit Vehicle Details`;
                 document.getElementById('eLblAuto').textContent = "Vehicle (Make, Model, Year)*";
-                document.getElementById('eLblVin').textContent = "VIN / Serial*";
+                document.getElementById('eLblVin').textContent = "VIN / Serial (17 chars)*";
                 document.getElementById('eLblPrecio').textContent = "Purchase Price ($)*";
+                document.getElementById('eLblPrecioEsp').textContent = "Expected Sale Price ($)";
                 document.getElementById('eLblFecha').textContent = "Purchase Date*";
                 document.getElementById('eLblVend').textContent = "Seller / Supplier";
                 document.getElementById('eLblVendIne').textContent = "Seller ID / Passport";
                 document.getElementById('eLblVendTel').textContent = "Seller Phone";
-                document.getElementById('eLblKm').textContent = "Mileage";
+                document.getElementById('eLblKm').textContent = "Mileage (Miles)";
                 document.getElementById('eBtnSave').textContent = "Save Changes";
                 document.getElementById('eBtnCancel').textContent = "Cancel";
 
@@ -542,15 +619,15 @@
                 document.getElementById('vSec1Title').innerHTML = `<i class="fa-solid fa-user-check"></i> 1. General Buyer Information`;
                 document.getElementById('vLblNombre').textContent = "Buyer Full Name*";
                 document.getElementById('vLblDir').textContent = "Full Address (Street, City, State)";
-                document.getElementById('vLblIne').textContent = "Official ID / Passport Number";
+                document.getElementById('vLblIne').textContent = "Official ID / Driver's License";
                 document.getElementById('vLblTel').textContent = "Buyer Phone Number";
                 document.getElementById('vLblCorreo').textContent = "Email (Optional)";
                 document.getElementById('vSec2Title').innerHTML = `<i class="fa-solid fa-car"></i> 2. Specific Technical Data for Bill of Sale`;
-                document.getElementById('vLblMotor').textContent = "Engine Serial Number";
-                document.getElementById('vLblPlacas').textContent = "Current Plates & State";
-                document.getElementById('vLblTarjeta').textContent = "Registration Folio / Card";
+                document.getElementById('vLblMotor').textContent = "Engine Number / Notes";
+                document.getElementById('vLblPlacas').textContent = "License Plates & State";
+                document.getElementById('vLblTarjeta').textContent = "Registration / Title Folio";
                 document.getElementById('vLblColor').textContent = "Exterior / Interior Color";
-                document.getElementById('vLblKm').textContent = "Current Mileage";
+                document.getElementById('vLblKm').textContent = "Current Mileage (Miles)";
                 document.getElementById('vLblPago').textContent = "Payment Method / Reference";
                 document.getElementById('vLblPrecioFin').innerHTML = `<i class="fa-solid fa-tag"></i> Final Sale Price ($)*`;
                 document.getElementById('vBtnConfirm').textContent = "Confirm Sale & Generate Bill of Sale";
@@ -578,6 +655,7 @@
                 document.getElementById('fLblAuto').textContent = "Auto (Marca, Submarca, Año)*";
                 document.getElementById('fLblVin').textContent = "VIN / Número de Serie (17 car)*";
                 document.getElementById('fLblCompra').textContent = "Precio de Compra ($)*";
+                document.getElementById('fLblPrecioEsp').textContent = "Precio Venta Esperado ($)";
                 document.getElementById('fLblFechaC').textContent = "Fecha de Compra*";
                 document.getElementById('fLblVend').textContent = "Vendedor / Proveedor (Nombre)*";
                 document.getElementById('fLblVendDir').textContent = "Domicilio del Vendedor";
@@ -598,8 +676,9 @@
 
                 document.getElementById('editModalTitle').innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Editar Datos del Vehículo`;
                 document.getElementById('eLblAuto').textContent = "Auto (Marca, Submarca, Año)*";
-                document.getElementById('eLblVin').textContent = "VIN / Serie*";
+                document.getElementById('eLblVin').textContent = "VIN / Serie (17 car)*";
                 document.getElementById('eLblPrecio').textContent = "Precio de Compra ($)*";
+                document.getElementById('eLblPrecioEsp').textContent = "Precio Venta Esperado ($)";
                 document.getElementById('eLblFecha').textContent = "Fecha de Compra*";
                 document.getElementById('eLblVend').textContent = "Vendedor / Proveedor";
                 document.getElementById('eLblVendIne').textContent = "INE / Identificación Vendedor";
@@ -636,6 +715,14 @@
 
         document.getElementById('carForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const vinVal = document.getElementById('vinAuto').value.trim().toUpperCase();
+            
+            if (vinVal.length !== 17) {
+                alert(idiomaActual === 'en' ? "Warning: The VIN must be exactly 17 characters." : "Aviso: El número VIN / Serie debe tener exactamente 17 caracteres para los contratos oficiales.");
+                document.getElementById('vinAuto').focus();
+                return;
+            }
+
             const fileInput = document.getElementById('imagenLocal');
             const urlInput = document.getElementById('imagenAuto').value.trim();
             let finalImage = urlInput;
@@ -647,8 +734,9 @@
             const nuevoAuto = {
                 id: Date.now(),
                 nombre: document.getElementById('nombreAuto').value.trim(),
-                vin: document.getElementById('vinAuto').value.trim().toUpperCase(),
+                vin: vinVal,
                 precioCompra: parseFloat(document.getElementById('precioCompra').value) || 0,
+                precioEsperado: parseFloat(document.getElementById('precioEsperado').value) || 0,
                 fechaCompra: document.getElementById('fechaCompra').value,
                 vendedorInfo: document.getElementById('vendedorInfo').value.trim(),
                 vendedorDir: document.getElementById('vendedorDir').value.trim() || 'Culiacán, Sin.',
@@ -661,13 +749,15 @@
                 estado: idiomaActual === 'en' ? 'Available' : 'Disponible',
                 gastos: [],
                 docs: idiomaActual === 'en' 
-                    ? { cleanTitle: false, salvageTitle: false, rebuiltTitle: false, pedimento: false }
+                    ? { cleanTitle: false, salvageTitle: false, rebuiltTitle: false, billOfSale: false }
                     : { factura: false, pedimento: false, tenencias: false, multas: false, bajaPlacas: false, placasActuales: false },
                 legal: { compradorNombre: '', compradorTel: '', compradorDireccion: '', compradorIne: '', compradorCorreo: '', motor: '', placas: '', tarjeta: '', color: '', km: document.getElementById('vendedorKm').value.trim(), formaPago: '', pendienteNota: '' }
             };
 
             autos.push(nuevoAuto);
             document.getElementById('carForm').reset();
+            document.getElementById('vinCounter').textContent = '0/17';
+            document.getElementById('vinAuto').style.borderColor = '';
             document.getElementById('fechaCompra').value = new Date().toISOString().split('T')[0];
             toggleFormularioRegistro();
             guardarDatos();
@@ -678,8 +768,13 @@
             if (!auto) return;
             document.getElementById('editId').value = auto.id;
             document.getElementById('editNombre').value = auto.nombre;
-            document.getElementById('editVin').value = auto.vin || '';
+            
+            const vinInput = document.getElementById('editVin');
+            vinInput.value = auto.vin || '';
+            validarVinInput(vinInput, 'editVinCounter');
+
             document.getElementById('editPrecioCompra').value = auto.precioCompra;
+            document.getElementById('editPrecioEsperado').value = auto.precioEsperado || '';
             document.getElementById('editFechaCompra').value = auto.fechaCompra || '';
             document.getElementById('editVendedor').value = auto.vendedorInfo || '';
             document.getElementById('editVendedorIne').value = auto.vendedorIne || '';
@@ -696,9 +791,17 @@
             const auto = autos.find(a => a.id === id);
             if (!auto) return;
 
+            const vinVal = document.getElementById('editVin').value.trim().toUpperCase();
+            if (vinVal.length !== 17) {
+                alert(idiomaActual === 'en' ? "Warning: The VIN must be exactly 17 characters." : "Aviso: El número VIN / Serie debe tener exactamente 17 caracteres.");
+                document.getElementById('editVin').focus();
+                return;
+            }
+
             auto.nombre = document.getElementById('editNombre').value.trim();
-            auto.vin = document.getElementById('editVin').value.trim().toUpperCase();
+            auto.vin = vinVal;
             auto.precioCompra = parseFloat(document.getElementById('editPrecioCompra').value) || 0;
+            auto.precioEsperado = parseFloat(document.getElementById('editPrecioEsperado').value) || 0;
             auto.fechaCompra = document.getElementById('editFechaCompra').value;
             auto.vendedorInfo = document.getElementById('editVendedor').value.trim();
             auto.vendedorIne = document.getElementById('editVendedorIne').value.trim();
@@ -716,7 +819,7 @@
             if (!auto) return;
 
             document.getElementById('ventaAutoId').value = auto.id;
-            document.getElementById('vPrecioVenta').value = auto.precioVenta || '';
+            document.getElementById('vPrecioVenta').value = auto.precioVenta || auto.precioEsperado || '';
             document.getElementById('vPendienteNota').value = auto.legal?.pendienteNota || '';
             document.getElementById('vFormaPago').value = auto.legal?.formaPago || (idiomaActual === 'en' ? 'Cash / Wire Transfer' : 'Efectivo / Transferencia');
             document.getElementById('vCompradorNombre').value = auto.legal?.compradorNombre || auto.compradorInfo || '';
@@ -827,7 +930,7 @@
             const auto = autos.find(a => a.id === autoId);
             if (!auto.docs) {
                 auto.docs = idiomaActual === 'en' 
-                    ? { cleanTitle: false, salvageTitle: false, rebuiltTitle: false, pedimento: false }
+                    ? { cleanTitle: false, salvageTitle: false, rebuiltTitle: false, billOfSale: false }
                     : { factura: false, pedimento: false, tenencias: false, multas: false, bajaPlacas: false, placasActuales: false };
             }
             auto.docs[docKey] = !auto.docs[docKey];
@@ -861,8 +964,8 @@
                 if (d.cleanTitle) statusList.push("Clean Title");
                 if (d.salvageTitle) statusList.push("Salvage Title");
                 if (d.rebuiltTitle) statusList.push("Rebuilt Title");
-                if (d.pedimento) statusList.push("Import Doc");
-                tituloStr = statusList.length > 0 ? statusList.join(" / ") : "Clear Title / Verified Import";
+                if (d.billOfSale) statusList.push("Bill of Sale");
+                tituloStr = statusList.length > 0 ? statusList.join(" / ") : "Clear Title";
             } else {
                 let statusList = [];
                 if (d.factura) statusList.push("Factura en regla");
@@ -880,43 +983,43 @@
                 document.getElementById('btnTxtPrint').textContent = "Print / PDF";
                 document.getElementById('btnTxtClose').textContent = "Close";
                 document.getElementById('cSubHeader').textContent = "Vehicle Bill of Sale & Liability Release";
-                document.getElementById('cLabelUbicacion').textContent = "Culiacán, Sinaloa, Mexico";
+                document.getElementById('cLabelUbicacion').textContent = "United States";
                 document.getElementById('cLabelFechaTxt').textContent = "Date of Sale";
 
                 document.getElementById('cL1Title').textContent = "1. General Parties Information";
                 document.getElementById('cL1Vendedor').textContent = "SELLER / PREVIOUS OWNER:";
                 document.getElementById('cL1VendDir').textContent = "Seller Address:";
-                document.getElementById('cL1VendIne').textContent = "Seller ID / Passport:";
+                document.getElementById('cL1VendIne').textContent = "Seller ID / License:";
                 document.getElementById('cL1VendTelLbl').textContent = "Phone:";
                 document.getElementById('cL1Comprador').textContent = "BUYER:";
                 document.getElementById('cL1CompDir').textContent = "Buyer Address:";
-                document.getElementById('cL1CompIne').textContent = "Buyer ID / Passport:";
+                document.getElementById('cL1CompIne').textContent = "Buyer ID / License:";
                 document.getElementById('cL1Tel').textContent = "Phone:";
 
                 document.getElementById('cL2Title').textContent = "2. Vehicle Identification Data";
                 document.getElementById('cL2Marca').textContent = "Make / Model / Year:";
                 document.getElementById('cL2Vin').textContent = "VIN Number (17 chars):";
-                document.getElementById('cL2Motor').textContent = "Engine Serial Number:";
+                document.getElementById('cL2Motor').textContent = "Engine / Notes:";
                 document.getElementById('cL2Placas').textContent = "License Plates / State:";
-                document.getElementById('cL2Tarjeta').textContent = "Registration Folio:";
+                document.getElementById('cL2Tarjeta').textContent = "Title / Reg Folio:";
                 document.getElementById('cL2Color').textContent = "Color (Exterior / Interior):";
-                document.getElementById('cL2Km').textContent = "Current Mileage:";
-                document.getElementById('cL2Doc').textContent = "Document / Title Status:";
+                document.getElementById('cL2Km').textContent = "Current Mileage (Miles):";
+                document.getElementById('cL2Doc').textContent = "Title / Document Status:";
 
                 document.getElementById('cL3Title').textContent = "3. Economic & Payment Conditions";
                 document.getElementById('cL3Txt1').textContent = "The total agreed purchase price for the vehicle is";
-                document.getElementById('cL3Txt2').textContent = "in national currency (MXN)";
+                document.getElementById('cL3Txt2').textContent = "in US Dollars (USD)";
                 document.getElementById('cL3Pago').textContent = "Payment Method & References:";
 
-                document.getElementById('cL4Title').textContent = "4. Legal Status & History (Clauses)";
+                document.getElementById('cL4Title').textContent = "4. Legal Status & Terms (Clauses)";
                 document.getElementById('cL4C1').textContent = "FIRST (Ownership & Legality):";
-                document.getElementById('cL4C1Txt').textContent = "The seller declares that the vehicle subject to this agreement is their lawful property, free of liens, fines, and with proper import documentation if applicable.";
+                document.getElementById('cL4C1Txt').textContent = "The seller certifies that the vehicle is free from all encumbrances, liens, and taxes, and they are the lawful owner with full right to sell.";
                 document.getElementById('cL4C2').textContent = "SECOND (As-Is Condition):";
-                document.getElementById('cL4C2Txt').textContent = "\"THE BUYER\" acknowledges having inspected and tested the vehicle physically, mechanically, and clerically to their entire satisfaction, accepting it \"AS-IS\" in its current condition.";
+                document.getElementById('cL4C2Txt').textContent = "\"THE BUYER\" accepts the vehicle in \"AS-IS, WHERE-IS\" condition, having inspected it thoroughly, with no express or implied warranty from the seller.";
 
                 document.getElementById('cL5Title').textContent = "5. Delivery & Release of Liability";
-                document.getElementById('cL5C3').textContent = "THIRD (Delivery & Civil/Criminal Release):";
-                document.getElementById('cL5C3Txt').textContent = "Physical delivery of the vehicle, keys, and documents takes place herein. As of this moment, \"THE BUYER\" assumes full civil, criminal, administrative, and traffic liability derived from the use or possession of the vehicle, totally releasing the business and previous owner from any subsequent incident.";
+                document.getElementById('cL5C3').textContent = "THIRD (Delivery & Liability Release):";
+                document.getElementById('cL5C3Txt').textContent = "Physical possession is transferred herewith. \"THE BUYER\" assumes full civil, criminal, and traffic liability from this moment forward, releasing the business and seller entirely.";
 
                 document.getElementById('firmTxtVend').textContent = "\"SELLER / OWNER\"";
                 document.getElementById('firmTxtComp').textContent = "\"BUYER\" (Name & Signature)";
@@ -972,7 +1075,7 @@
             document.getElementById('cL2DocVal').textContent = tituloStr;
 
             document.getElementById('cVendNombre').textContent = auto.vendedorInfo || nombreNegocio;
-            document.getElementById('cVendDir').textContent = auto.vendedorDir || 'Culiacán, Sinaloa';
+            document.getElementById('cVendDir').textContent = auto.vendedorDir || 'USA';
             document.getElementById('cVendIne').textContent = auto.vendedorIne || '________________________';
             document.getElementById('cVendTel').textContent = auto.vendedorTel || '________________________';
             document.getElementById('firmVendedor').textContent = auto.vendedorInfo || nombreNegocio;
@@ -983,7 +1086,7 @@
             document.getElementById('cPlacas').textContent = l.placas || '________________________';
             document.getElementById('cTarjeta').textContent = l.tarjeta || '________________________';
             document.getElementById('cColor').textContent = l.color || '________________________';
-            document.getElementById('cKm').textContent = l.km || auto.vendedorKm || '________________________';
+            document.getElementById('cKm').textContent = (l.km || auto.vendedorKm || '________________________') + (idiomaActual === 'en' ? ' mi' : ' km');
 
             if (esVendido) {
                 const fechaTexto = auto.fechaVenta 
@@ -995,7 +1098,7 @@
                 document.getElementById('cCompDir').textContent = l.compradorDireccion || '__________________________________________________________________';
                 document.getElementById('cCompIne').textContent = l.compradorIne || '________________________';
                 document.getElementById('cCompContacto').textContent = l.compradorTel || '________________________';
-                document.getElementById('cPrecio').textContent = `$${auto.precioVenta.toLocaleString('es-MX', {minimumFractionDigits: 2})} MXN`;
+                document.getElementById('cPrecio').textContent = `$${auto.precioVenta.toLocaleString('en-US', {minimumFractionDigits: 2})} ${idiomaActual === 'en' ? 'USD' : 'MXN'}`;
                 document.getElementById('cFormaPago').textContent = l.formaPago || '____________________________________________________________';
                 document.getElementById('firmComprador').textContent = l.compradorNombre;
             } else {
@@ -1009,7 +1112,6 @@
                 document.getElementById('firmComprador').textContent = '';
             }
 
-            document.getElementById('modalContrato').classList.add('hidden');
             document.getElementById('modalContrato').classList.remove('hidden');
         }
 
@@ -1022,19 +1124,19 @@
             const esVendido = (a.estado === 'Vendido' || a.estado === 'Sold') && l.compradorNombre;
 
             let textoWp = `🚗 *${nombreNegocio}* \n`;
-            textoWp += `Vehículo: *${a.nombre}* \n`;
+            textoWp += `Vehicle: *${a.nombre}* \n`;
             if (a.vin) textoWp += `VIN: ${a.vin} \n`;
             if (esVendido) {
-                textoWp += `Comprador: ${l.compradorNombre} \n`;
-                textoWp += `Precio Venta: $${a.precioVenta.toLocaleString('es-MX', {minimumFractionDigits: 2})} MXN \n`;
-                if (l.pendienteNota) textoWp += `⚠️ Nota/Pendiente: ${l.pendienteNota} \n`;
+                textoWp += `Buyer: ${l.compradorNombre} \n`;
+                textoWp += `Sale Price: $${a.precioVenta.toLocaleString('en-US', {minimumFractionDigits: 2})} \n`;
+                if (l.pendienteNota) textoWp += `⚠️ Note: ${l.pendienteNota} \n`;
             } else {
-                textoWp += `Estatus: Disponible en Piso \n`;
+                textoWp += `Status: Available in Lot \n`;
             }
-            textoWp += `\n¡Gracias por su preferencia!`;
+            textoWp += `\nThank you for your business!`;
 
             navigator.clipboard.writeText(textoWp).then(() => {
-                alert(idiomaActual === 'en' ? "Summary copied to clipboard!" : "¡Resumen copiado al portapapeles para enviar por WhatsApp!");
+                alert(idiomaActual === 'en' ? "Summary copied to clipboard!" : "¡Resumen copiado al portapapeles!");
             });
         }
 
@@ -1059,7 +1161,7 @@
         }
 
         function exportarDatos() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ autos, gastosFijos, nombreNegocio }, null, 2));
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ autos, gastosFijos, nombreNegocio: nombrePersonalizado || '' }, null, 2));
             const a = document.createElement('a'); a.href = dataStr;
             a.download = `respaldo_negocio_${new Date().toISOString().split('T')[0]}.json`;
             document.body.appendChild(a); a.click(); a.remove();
@@ -1080,10 +1182,9 @@
                         autos = Array.isArray(data.autos) ? data.autos : [];
                         gastosFijos = Array.isArray(data.gastosFijos) ? data.gastosFijos : [];
                         if (data.nombreNegocio) {
-                            nombreNegocio = data.nombreNegocio;
-                            localStorage.setItem('nombre_negocio_db', nombreNegocio);
-                            document.getElementById('nombreNegocioTxt').textContent = nombreNegocio;
-                            document.getElementById('pageTitle').textContent = `${nombreNegocio} - Control y Gestión`;
+                            nombrePersonalizado = data.nombreNegocio;
+                            localStorage.setItem('nombre_negocio_db', nombrePersonalizado);
+                            actualizarEncabezadoNegocio();
                         }
                     } else {
                         throw new Error("Estructura no válida");
@@ -1164,16 +1265,16 @@
                 autosFiltrados.forEach(auto => {
                     if (!auto.docs) {
                         auto.docs = idiomaActual === 'en' 
-                            ? { cleanTitle: false, salvageTitle: false, rebuiltTitle: false, pedimento: false }
+                            ? { cleanTitle: false, salvageTitle: false, rebuiltTitle: false, billOfSale: false }
                             : { factura: false, pedimento: false, tenencias: false, multas: false, bajaPlacas: false, placasActuales: false };
                     }
                     const totalGastos = auto.gastos.reduce((sum, g) => sum + g.monto, 0);
                     const costoTotal = auto.precioCompra + totalGastos;
                     const esVendido = auto.estado === 'Vendido' || auto.estado === 'Sold';
-                    const ganancia = esVendido ? auto.precioVenta - costoTotal : 0;
+                    const ganancia = esVendido ? auto.precioVenta - costoTotal : (auto.precioEsperado ? auto.precioEsperado - costoTotal : 0);
                     const diasEnPiso = calcularDiasPiso(auto.fechaCompra, auto.fechaVenta, auto.estado);
                     const alertaTiempo = !esVendido && diasEnPiso >= 60;
-                    const kilometrajeAuto = auto.vendedorKm || auto.legal?.km || 'N/A';
+                    const kilometrajeAuto = (auto.vendedorKm || auto.legal?.km || 'N/A') + (idiomaActual === 'en' && auto.vendedorKm && !auto.vendedorKm.toLowerCase().includes('mi') ? ' mi' : '');
                     const notaPendiente = auto.legal?.pendienteNota || '';
 
                     const card = document.createElement('div');
@@ -1184,8 +1285,7 @@
                     const txtCompraCard = idiomaActual === 'en' ? 'Purchase' : 'Compra';
                     const txtGastosCard = idiomaActual === 'en' ? 'Extra Exp.' : 'Gastos Extra';
                     const txtCostoCard = idiomaActual === 'en' ? 'Total Cost' : 'Costo Total';
-                    const txtGananciaCard = idiomaActual === 'en' ? 'Profit' : 'Ganancia';
-                    const txtPendiente = idiomaActual === 'en' ? 'Pending' : 'Pendiente';
+                    const txtGananciaCard = idiomaActual === 'en' ? (esVendido ? 'Profit' : 'Proj. Profit') : (esVendido ? 'Ganancia' : 'Ganancia Proy.');
                     const txtDocs = idiomaActual === 'en' ? 'Title & Documentation Status' : 'Estatus de Documentación';
                     const txtGastosAuto = idiomaActual === 'en' ? 'Vehicle Expenses' : 'Gastos del Vehículo';
                     const txtSinGastos = idiomaActual === 'en' ? 'No additional expenses' : 'Sin gastos adicionales';
@@ -1204,7 +1304,7 @@
                             <label onclick="toggleDoc(${auto.id}, 'cleanTitle')" class="cursor-pointer select-none px-2.5 py-1 sm:py-0.5 rounded-lg border text-[10px] font-medium ${auto.docs?.cleanTitle ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-500'}"><i class="fa-solid ${auto.docs?.cleanTitle ? 'fa-square-check text-emerald-400' : 'fa-square'}"></i> Clean Title</label>
                             <label onclick="toggleDoc(${auto.id}, 'salvageTitle')" class="cursor-pointer select-none px-2.5 py-1 sm:py-0.5 rounded-lg border text-[10px] font-medium ${auto.docs?.salvageTitle ? 'bg-rose-500/20 border-rose-500/40 text-rose-300' : 'bg-slate-950 border-slate-800 text-slate-500'}"><i class="fa-solid ${auto.docs?.salvageTitle ? 'fa-square-check text-rose-400' : 'fa-square'}"></i> Salvage</label>
                             <label onclick="toggleDoc(${auto.id}, 'rebuiltTitle')" class="cursor-pointer select-none px-2.5 py-1 sm:py-0.5 rounded-lg border text-[10px] font-medium ${auto.docs?.rebuiltTitle ? 'bg-amber-500/20 border-amber-500/40 text-amber-300' : 'bg-slate-950 border-slate-800 text-slate-500'}"><i class="fa-solid ${auto.docs?.rebuiltTitle ? 'fa-square-check text-amber-400' : 'fa-square'}"></i> Rebuilt</label>
-                            <label onclick="toggleDoc(${auto.id}, 'pedimento')" class="cursor-pointer select-none px-2.5 py-1 sm:py-0.5 rounded-lg border text-[10px] font-medium ${auto.docs?.pedimento ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-500'}"><i class="fa-solid ${auto.docs?.pedimento ? 'fa-square-check text-emerald-400' : 'fa-square'}"></i> Import Doc</label>
+                            <label onclick="toggleDoc(${auto.id}, 'billOfSale')" class="cursor-pointer select-none px-2.5 py-1 sm:py-0.5 rounded-lg border text-[10px] font-medium ${auto.docs?.billOfSale ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-500'}"><i class="fa-solid ${auto.docs?.billOfSale ? 'fa-square-check text-emerald-400' : 'fa-square'}"></i> Bill of Sale</label>
                         `;
                     } else {
                         docsHtml = `
@@ -1231,7 +1331,7 @@
                                         <span>${auto.nombre}</span>
                                         ${alertaTiempo ? `<span class="text-[10px] bg-rose-500/20 text-rose-300 px-2 py-0.5 rounded-full font-bold"><i class="fa-solid fa-clock"></i> +60 ${txtDias}</span>` : ''}
                                     </h3>
-                                    <p class="text-xs text-slate-400 mt-0.5 break-words">${auto.vin ? `VIN: <span class="font-mono text-slate-300">${auto.vin}</span> | ` : ''}Km: <span class="text-slate-300 font-semibold">${kilometrajeAuto}</span> | ${txtCompraCard}: <span class="text-slate-300">${auto.fechaCompra || 'N/A'}</span></p>
+                                    <p class="text-xs text-slate-400 mt-0.5 break-words">${auto.vin ? `VIN: <span class="font-mono text-slate-300">${auto.vin}</span> | ` : ''}Mileage: <span class="text-slate-300 font-semibold">${kilometrajeAuto}</span> | ${txtCompraCard}: <span class="text-slate-300">${auto.fechaCompra || 'N/A'}</span></p>
                                 </div>
                                 <div class="text-right bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800 flex-shrink-0">
                                     <span class="text-[9px] text-slate-400 font-bold uppercase block">${txtEstancia}</span>
@@ -1240,10 +1340,10 @@
                             </div>
 
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs bg-slate-950 p-2.5 rounded-xl border border-slate-800">
-                                <div><span class="text-slate-400 block text-[9px]">${txtCompraCard}</span><span class="font-bold text-slate-200 break-all">$${auto.precioCompra.toLocaleString('es-MX', {minimumFractionDigits: 2})}</span></div>
-                                <div><span class="text-slate-400 block text-[9px]">${txtGastosCard}</span><span class="font-bold text-rose-400 break-all">$${totalGastos.toLocaleString('es-MX', {minimumFractionDigits: 2})}</span></div>
-                                <div><span class="text-slate-400 block text-[9px]">${txtCostoCard}</span><span class="font-bold text-white break-all">$${costoTotal.toLocaleString('es-MX', {minimumFractionDigits: 2})}</span></div>
-                                <div><span class="text-slate-400 block text-[9px]">${txtGananciaCard}</span><span class="font-bold ${ganancia >= 0 ? 'text-emerald-400' : 'text-rose-400'} break-all">${esVendido ? '$' + ganancia.toLocaleString('es-MX', {minimumFractionDigits: 2}) : txtPendiente}</span></div>
+                                <div><span class="text-slate-400 block text-[9px]">${txtCompraCard}</span><span class="font-bold text-slate-200 break-all">$${auto.precioCompra.toLocaleString('en-US', {minimumFractionDigits: 2})}</span></div>
+                                <div><span class="text-slate-400 block text-[9px]">${txtGastosCard}</span><span class="font-bold text-rose-400 break-all">$${totalGastos.toLocaleString('en-US', {minimumFractionDigits: 2})}</span></div>
+                                <div><span class="text-slate-400 block text-[9px]">${txtCostoCard}</span><span class="font-bold text-white break-all">$${costoTotal.toLocaleString('en-US', {minimumFractionDigits: 2})}</span></div>
+                                <div><span class="text-slate-400 block text-[9px]">${txtGananciaCard}</span><span class="font-bold ${ganancia >= 0 ? 'text-emerald-400' : 'text-rose-400'} break-all">${auto.precioEsperado || esVendido ? '$' + ganancia.toLocaleString('en-US', {minimumFractionDigits: 2}) : 'N/D'}</span></div>
                             </div>
 
                             <div class="space-y-1">
@@ -1262,7 +1362,7 @@
                                     ${auto.gastos.length === 0 ? `<span class="text-xs text-slate-500 italic">${txtSinGastos}</span>` : ''}
                                     ${auto.gastos.map((g, index) => `
                                         <span class="inline-flex items-center gap-1 bg-slate-950 text-slate-300 text-[11px] px-2 py-1 rounded-lg border border-slate-800">
-                                            <span>${g.concepto}:</span> <strong>$${g.monto.toLocaleString('es-MX')}</strong>
+                                            <span>${g.concepto}:</span> <strong>$${g.monto.toLocaleString('en-US')}</strong>
                                             <button onclick="eliminarGasto(${auto.id}, ${index})" class="text-rose-400 font-bold ml-1 px-1">×</button>
                                         </span>
                                     `).join('')}
@@ -1299,10 +1399,10 @@
                 lista.appendChild(fragment);
             }
 
-            document.getElementById('inversionTotal').textContent = `$${invTotal.toLocaleString('es-MX', {minimumFractionDigits: 2})}`;
-            document.getElementById('ventasTotales').textContent = `$${venTotal.toLocaleString('es-MX', {minimumFractionDigits: 2})}`;
-            document.getElementById('gastosFijosTotal').textContent = `$${totalGastosFijos.toLocaleString('es-MX', {minimumFractionDigits: 2})}`;
-            document.getElementById('gananciaTotal').textContent = `$${(ganTotalBruta - totalGastosFijos).toLocaleString('es-MX', {minimumFractionDigits: 2})}`;
+            document.getElementById('inversionTotal').textContent = `$${invTotal.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+            document.getElementById('ventasTotales').textContent = `$${venTotal.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+            document.getElementById('gastosFijosTotal').textContent = `$${totalGastosFijos.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+            document.getElementById('gananciaTotal').textContent = `$${(ganTotalBruta - totalGastosFijos).toLocaleString('en-US', {minimumFractionDigits: 2})}`;
             document.getElementById('autosInventario').textContent = `${disponiblesCount} ${idiomaActual === 'en' ? 'cars' : 'autos'}`;
             document.getElementById('promedioDias').textContent = `${idiomaActual === 'en' ? 'Avg.' : 'Prom.'} ${totalVendidosCount > 0 ? Math.round(sumaDiasVendidos / totalVendidosCount) : 0} ${idiomaActual === 'en' ? 'days / sale' : 'días / venta'}`;
         }
