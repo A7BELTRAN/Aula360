@@ -20,9 +20,12 @@
                 font-size: 12px !important;
             }
         }
+        #printOnly {
+            display: none;
+        }
         @page {
             size: letter;
-            margin: 0.35in;
+            margin: 0.3in;
         }
         @media print {
             html, body {
@@ -36,87 +39,58 @@
                 -webkit-print-color-adjust: exact;
                 print-color-adjust: exact;
             }
-            body * {
-                visibility: hidden;
-            }
-            #modalContrato {
-                position: static !important;
-                display: block !important;
-                background: #ffffff !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                width: 100% !important;
-                overflow: visible !important;
-            }
-            #modalContrato > div {
-                max-width: 100% !important;
-                width: 100% !important;
-                box-shadow: none !important;
-                border-radius: 0 !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                background: #ffffff !important;
-                color: #000000 !important;
-            }
-            #seccionContrato, #seccionContrato * {
-                visibility: visible;
-            }
-            #seccionContrato {
-                position: static !important;
-                width: 100% !important;
-                background: #ffffff !important;
-                color: #000000 !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                font-size: 9.5px !important;
-                line-height: 1.25 !important;
-                page-break-inside: avoid;
-                break-inside: avoid;
-            }
-            #seccionContrato > div,
-            #seccionContrato h2,
-            #seccionContrato h4,
-            #seccionContrato p {
-                margin-top: 0 !important;
-                margin-bottom: 4px !important;
-            }
-            #seccionContrato .space-y-3\.5 > :not([hidden]) ~ :not([hidden]),
-            #seccionContrato .space-y-2 > :not([hidden]) ~ :not([hidden]),
-            #seccionContrato .space-y-1\.5 > :not([hidden]) ~ :not([hidden]),
-            #seccionContrato .space-y-1 > :not([hidden]) ~ :not([hidden]) {
-                margin-top: 3px !important;
-            }
-            #seccionContrato .pt-8 {
-                padding-top: 18px !important;
-            }
-            #seccionContrato .my-2 {
-                margin-top: 4px !important;
-                margin-bottom: 4px !important;
-            }
-            #seccionContrato .p-2 {
-                padding: 5px !important;
-            }
-            #seccionContrato .pb-2\.5 {
-                padding-bottom: 4px !important;
-            }
-            #seccionContrato .grid-cols-2 {
-                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            }
-            #seccionContrato .sm\:grid-cols-2 {
-                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-            }
-            #seccionContrato .sm\:col-span-2 {
-                grid-column: span 2 / span 2 !important;
-            }
-            .no-print {
+            #appRoot, #modalEditar, #modalVenta, #modalContrato, .no-print {
                 display: none !important;
+            }
+            #printOnly {
+                display: block !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-size: 9px !important;
+                line-height: 1.22 !important;
+            }
+            #printOnly > div,
+            #printOnly h2,
+            #printOnly h4,
+            #printOnly p {
+                margin-top: 0 !important;
+                margin-bottom: 3px !important;
+            }
+            #printOnly .space-y-3\.5 > :not([hidden]) ~ :not([hidden]),
+            #printOnly .space-y-2 > :not([hidden]) ~ :not([hidden]),
+            #printOnly .space-y-1\.5 > :not([hidden]) ~ :not([hidden]),
+            #printOnly .space-y-1 > :not([hidden]) ~ :not([hidden]) {
+                margin-top: 2.5px !important;
+            }
+            #printOnly .pt-8 {
+                padding-top: 14px !important;
+            }
+            #printOnly .my-2 {
+                margin-top: 3px !important;
+                margin-bottom: 3px !important;
+            }
+            #printOnly .p-2 {
+                padding: 4px !important;
+            }
+            #printOnly .pb-2\.5 {
+                padding-bottom: 3px !important;
+            }
+            #printOnly .grid-cols-2,
+            #printOnly .sm\:grid-cols-2 {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 6px !important;
+            }
+            #printOnly .sm\:col-span-2 {
+                grid-column: span 2 / span 2 !important;
             }
         }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans min-h-screen p-3 md:p-6 overflow-x-hidden">
 
-    <div class="max-w-7xl mx-auto space-y-4 sm:space-y-5 no-print w-full">
+    <div id="appRoot" class="max-w-7xl mx-auto space-y-4 sm:space-y-5 no-print w-full">
         
         <!-- ENCABEZADO -->
         <header class="bg-slate-900 border border-slate-800 text-white p-4 sm:p-5 rounded-2xl shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -456,7 +430,7 @@
                     <button onclick="copiarResumenWhatsApp()" class="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs px-3 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 flex-1 sm:flex-initial">
                         <i class="fa-brands fa-whatsapp text-sm"></i> <span id="btnTxtWp">WhatsApp</span>
                     </button>
-                    <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 flex-1 sm:flex-initial">
+                    <button onclick="imprimirContrato()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-2.5 rounded-xl transition flex items-center justify-center gap-1.5 flex-1 sm:flex-initial">
                         <i class="fa-solid fa-print"></i> <span id="btnTxtPrint">Imprimir / PDF</span>
                     </button>
                     <button onclick="cerrarContrato()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs px-3 py-2.5 rounded-xl transition flex-1 sm:flex-initial text-center"><span id="btnTxtClose">Cerrar</span></button>
@@ -538,6 +512,9 @@
         </div>
     </div>
 
+    <!-- CONTENEDOR DEDICADO EXCLUSIVAMENTE A IMPRESIÓN -->
+    <div id="printOnly"></div>
+
     <script>
         document.getElementById('fechaCompra').value = new Date().toISOString().split('T')[0];
 
@@ -548,6 +525,17 @@
         let nombreNegocio = nombrePersonalizado || 'Nombre del Dealer';
         let estadoFiltroActual = 'Todos';
         let autoEnContratoActual = null;
+
+        function imprimirContrato() {
+            const origen = document.getElementById('seccionContrato');
+            const destino = document.getElementById('printOnly');
+            if (!origen || !destino) return;
+            destino.innerHTML = origen.outerHTML;
+            window.print();
+            setTimeout(() => {
+                destino.innerHTML = '';
+            }, 500);
+        }
 
         function actualizarEncabezadoNegocio() {
             nombreNegocio = nombrePersonalizado || (idiomaActual === 'en' ? 'Dealer Name' : 'Nombre del Dealer');
